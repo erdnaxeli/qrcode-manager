@@ -1,11 +1,15 @@
 package io.github.erdnaxeli.qrcodemanager
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -22,22 +26,33 @@ import io.github.erdnaxeli.qrcodemanager.ui.detail.QrDetailViewModel
 import io.github.erdnaxeli.qrcodemanager.ui.theme.QrCodeManagerTheme
 
 class MainActivity : ComponentActivity() {
+    private var pendingWidgetQrId by mutableLongStateOf(-1L)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = (application as QrCodeManagerApplication).container
-        val widgetQrId = intent.getLongExtra(QrCodeWidgetProvider.EXTRA_QR_ID, -1L)
+        pendingWidgetQrId = intent.getLongExtra(QrCodeWidgetProvider.EXTRA_QR_ID, -1L)
         setContent {
             QrCodeManagerTheme {
                 QrCodeNavHost(
                     container = container,
-                    initialQrId = widgetQrId,
-                    onInitialQrIdHandled = {
-                        intent.removeExtra(QrCodeWidgetProvider.EXTRA_QR_ID)
-                    },
+                    initialQrId = pendingWidgetQrId,
+                    onInitialQrIdHandled = ::clearPendingWidgetQrId,
                 )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        pendingWidgetQrId = intent.getLongExtra(QrCodeWidgetProvider.EXTRA_QR_ID, -1L)
+    }
+
+    private fun clearPendingWidgetQrId() {
+        intent.removeExtra(QrCodeWidgetProvider.EXTRA_QR_ID)
+        pendingWidgetQrId = -1L
     }
 }
 
@@ -61,6 +76,7 @@ private fun QrCodeNavHost(
     LaunchedEffect(initialQrId) {
         if (initialQrId > 0L) {
             navController.navigate(Routes.detail(initialQrId)) {
+                popUpTo(Routes.COLLECTION)
                 launchSingleTop = true
             }
             onInitialQrIdHandled()
