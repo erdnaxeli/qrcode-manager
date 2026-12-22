@@ -24,11 +24,12 @@
             android:label="@string/qr_widget_configuration_title">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
         <receiver
             android:name=".QrCodeWidgetProvider"
-            android:exported="false">
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="io.github.erdnaxeli.qrcodemanager.ACTION_REFRESH_QR_WIDGETS" />
