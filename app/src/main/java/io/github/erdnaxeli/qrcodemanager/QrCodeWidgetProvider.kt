@@ -27,7 +27,8 @@ class QrCodeWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
-        val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+        val preferences = context.applicationContext
+            .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
         preferences.edit().apply {
             appWidgetIds.forEach {
                 remove(qrIdPreferenceKey(it))
@@ -55,22 +56,25 @@ class QrCodeWidgetProvider : AppWidgetProvider() {
         private const val QR_BITMAP_SIZE_PX = 512
 
         fun saveQrId(context: Context, appWidgetId: Int, qrId: Long) {
-            context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+            context.applicationContext
+                .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
                 .edit()
                 .putLong(qrIdPreferenceKey(appWidgetId), qrId)
                 .apply()
         }
 
         fun saveShowName(context: Context, appWidgetId: Int, showName: Boolean) {
-            context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+            context.applicationContext
+                .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
                 .edit()
                 .putBoolean(showNamePreferenceKey(appWidgetId), showName)
                 .apply()
         }
 
         fun requestRefresh(context: Context) {
-            context.sendBroadcast(
-                Intent(context, QrCodeWidgetProvider::class.java)
+            val appContext = context.applicationContext
+            appContext.sendBroadcast(
+                Intent(appContext, QrCodeWidgetProvider::class.java)
                     .setAction(ACTION_REFRESH_QR_WIDGETS),
             )
         }
@@ -86,21 +90,25 @@ class QrCodeWidgetProvider : AppWidgetProvider() {
         ) {
             CoroutineScope(Dispatchers.IO).launch {
                 try {
-                    val views = RemoteViews(context.packageName, R.layout.qr_code_widget)
-                    val qrId = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+                    val appContext = context.applicationContext
+                    val preferences = appContext.getSharedPreferences(
+                        PREFERENCES_NAME,
+                        Context.MODE_PRIVATE,
+                    )
+                    val views = RemoteViews(appContext.packageName, R.layout.qr_code_widget)
+                    val qrId = preferences
                         .getLong(qrIdPreferenceKey(appWidgetId), -1L)
-                    val showName = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+                    val showName = preferences
                         .getBoolean(showNamePreferenceKey(appWidgetId), true)
+                    val app = appContext as QrCodeManagerApplication
                     val qrCode = if (qrId > 0L) {
-                        (context.applicationContext as QrCodeManagerApplication)
-                            .container.repository.observeById(qrId)
+                        app.container.repository.observeById(qrId)
                             .first()
                     } else {
                         null
                     }
                     val bitmap = qrCode?.let {
-                        (context.applicationContext as QrCodeManagerApplication)
-                            .container.qrCodeGenerator
+                        app.container.qrCodeGenerator
                             .generate(it.value, QR_BITMAP_SIZE_PX)
                     }
 
@@ -118,7 +126,7 @@ class QrCodeWidgetProvider : AppWidgetProvider() {
                         views.setViewVisibility(R.id.qr_widget_name, View.GONE)
                         views.setTextViewText(
                             R.id.qr_widget_status,
-                            context.getString(
+                            appContext.getString(
                                 if (qrCode == null) {
                                     R.string.qr_widget_unavailable
                                 } else {
@@ -130,11 +138,11 @@ class QrCodeWidgetProvider : AppWidgetProvider() {
                     }
 
                     if (qrId > 0L) {
-                        val launchIntent = Intent(context, MainActivity::class.java)
+                        val launchIntent = Intent(appContext, MainActivity::class.java)
                             .putExtra(EXTRA_QR_ID, qrId)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                         val pendingIntent = PendingIntent.getActivity(
-                            context,
+                            appContext,
                             appWidgetId,
                             launchIntent,
                             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
