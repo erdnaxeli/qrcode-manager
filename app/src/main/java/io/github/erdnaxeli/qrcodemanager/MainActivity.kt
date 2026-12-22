@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -72,12 +73,20 @@ private fun QrCodeNavHost(
     onInitialQrIdHandled: () -> Unit,
 ) {
     val navController = rememberNavController()
+    val startDestination = remember {
+        if (initialQrId > 0L) Routes.detail(initialQrId) else Routes.COLLECTION
+    }
 
     LaunchedEffect(initialQrId) {
         if (initialQrId > 0L) {
-            navController.navigate(Routes.detail(initialQrId)) {
-                popUpTo(Routes.COLLECTION)
-                launchSingleTop = true
+            val currentQrId = navController.currentBackStackEntry
+                ?.arguments
+                ?.getLong(Routes.ARG_QR_ID, -1L)
+            if (currentQrId != initialQrId) {
+                navController.navigate(Routes.detail(initialQrId)) {
+                    popUpTo(navController.graph.id)
+                    launchSingleTop = true
+                }
             }
             onInitialQrIdHandled()
         }
@@ -85,7 +94,7 @@ private fun QrCodeNavHost(
 
     NavHost(
         navController = navController,
-        startDestination = Routes.COLLECTION,
+        startDestination = startDestination,
     ) {
         composable(Routes.COLLECTION) {
             val viewModel: CollectionViewModel = viewModel(
@@ -127,7 +136,13 @@ private fun QrCodeNavHost(
             )
             QrDetailScreen(
                 viewModel = viewModel,
-                onNavigateBack = { navController.popBackStack() },
+                onNavigateBack = {
+                    if (!navController.popBackStack()) {
+                        navController.navigate(Routes.COLLECTION) {
+                            launchSingleTop = true
+                        }
+                    }
+                },
             )
         }
     }
