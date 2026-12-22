@@ -66,3 +66,7 @@ app/src/main/java/io/github/erdnaxeli/qrcodemanager/
 ├── MainActivity.kt
 └── QrCodeManagerApplication.kt
 ```
+
+## About
+
+This project was built entirely with an AI coding agent, from architecture planning and implementation to unit testing and documentation.
