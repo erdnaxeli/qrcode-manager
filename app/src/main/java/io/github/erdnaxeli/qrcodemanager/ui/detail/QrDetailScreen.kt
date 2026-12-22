@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BrightnessHigh
@@ -65,6 +66,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.erdnaxeli.qrcodemanager.R
+import io.github.erdnaxeli.qrcodemanager.QrCodeWidgetProvider
 import io.github.erdnaxeli.qrcodemanager.ui.components.DeleteQrConfirmDialog
 import io.github.erdnaxeli.qrcodemanager.ui.components.MaxBrightnessAndKeepAwakeEffect
 import io.github.erdnaxeli.qrcodemanager.ui.components.RenameQrDialog
@@ -87,9 +89,11 @@ fun QrDetailScreen(
     var showDeleteDialog by remember { mutableStateOf(false) }
 
     MaxBrightnessAndKeepAwakeEffect()
+    BackHandler(onBack = onNavigateBack)
 
     LaunchedEffect(state.isDeleted) {
         if (state.isDeleted) {
+            QrCodeWidgetProvider.requestRefresh(context)
             onNavigateBack()
         }
     }
