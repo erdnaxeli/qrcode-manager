@@ -29,7 +29,10 @@ class QrCodeWidgetProvider : AppWidgetProvider() {
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
         preferences.edit().apply {
-            appWidgetIds.forEach { remove(qrIdPreferenceKey(it)) }
+            appWidgetIds.forEach {
+                remove(qrIdPreferenceKey(it))
+                remove(showNamePreferenceKey(it))
+            }
         }.apply()
     }
 
@@ -58,6 +61,13 @@ class QrCodeWidgetProvider : AppWidgetProvider() {
                 .apply()
         }
 
+        fun saveShowName(context: Context, appWidgetId: Int, showName: Boolean) {
+            context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean(showNamePreferenceKey(appWidgetId), showName)
+                .apply()
+        }
+
         fun requestRefresh(context: Context) {
             context.sendBroadcast(
                 Intent(context, QrCodeWidgetProvider::class.java)
@@ -66,6 +76,7 @@ class QrCodeWidgetProvider : AppWidgetProvider() {
         }
 
         private fun qrIdPreferenceKey(appWidgetId: Int) = "qr_id_$appWidgetId"
+        private fun showNamePreferenceKey(appWidgetId: Int) = "show_name_$appWidgetId"
 
         private fun updateWidgetAsync(
             context: Context,
@@ -78,6 +89,8 @@ class QrCodeWidgetProvider : AppWidgetProvider() {
                     val views = RemoteViews(context.packageName, R.layout.qr_code_widget)
                     val qrId = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
                         .getLong(qrIdPreferenceKey(appWidgetId), -1L)
+                    val showName = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+                        .getBoolean(showNamePreferenceKey(appWidgetId), true)
                     val qrCode = if (qrId > 0L) {
                         (context.applicationContext as QrCodeManagerApplication)
                             .container.repository.observeById(qrId)
@@ -95,7 +108,10 @@ class QrCodeWidgetProvider : AppWidgetProvider() {
                         views.setImageViewBitmap(R.id.qr_widget_image, bitmap)
                         views.setViewVisibility(R.id.qr_widget_image, View.VISIBLE)
                         views.setTextViewText(R.id.qr_widget_name, qrCode.name)
-                        views.setViewVisibility(R.id.qr_widget_name, View.VISIBLE)
+                        views.setViewVisibility(
+                            R.id.qr_widget_name,
+                            if (showName) View.VISIBLE else View.GONE,
+                        )
                         views.setViewVisibility(R.id.qr_widget_status, View.GONE)
                     } else {
                         views.setViewVisibility(R.id.qr_widget_image, View.GONE)

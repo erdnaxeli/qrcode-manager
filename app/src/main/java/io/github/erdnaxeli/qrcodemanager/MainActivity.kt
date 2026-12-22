@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -28,7 +29,13 @@ class MainActivity : ComponentActivity() {
         val widgetQrId = intent.getLongExtra(QrCodeWidgetProvider.EXTRA_QR_ID, -1L)
         setContent {
             QrCodeManagerTheme {
-                QrCodeNavHost(container = container, initialQrId = widgetQrId)
+                QrCodeNavHost(
+                    container = container,
+                    initialQrId = widgetQrId,
+                    onInitialQrIdHandled = {
+                        intent.removeExtra(QrCodeWidgetProvider.EXTRA_QR_ID)
+                    },
+                )
             }
         }
     }
@@ -44,12 +51,25 @@ private object Routes {
 }
 
 @Composable
-private fun QrCodeNavHost(container: AppContainer, initialQrId: Long) {
+private fun QrCodeNavHost(
+    container: AppContainer,
+    initialQrId: Long,
+    onInitialQrIdHandled: () -> Unit,
+) {
     val navController = rememberNavController()
+
+    LaunchedEffect(initialQrId) {
+        if (initialQrId > 0L) {
+            navController.navigate(Routes.detail(initialQrId)) {
+                launchSingleTop = true
+            }
+            onInitialQrIdHandled()
+        }
+    }
 
     NavHost(
         navController = navController,
-        startDestination = if (initialQrId > 0L) Routes.detail(initialQrId) else Routes.COLLECTION,
+        startDestination = Routes.COLLECTION,
     ) {
         composable(Routes.COLLECTION) {
             val viewModel: CollectionViewModel = viewModel(

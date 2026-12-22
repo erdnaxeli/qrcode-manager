@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="qr_widget_configuration_title">Choisir un QR code</string>
+    <string name="qr_widget_show_name">Afficher le nom du QR code</string>
     <string name="qr_widget_empty_list">Aucun QR code enregistré. Ajoutez-en un dans l’application avant d’ajouter un widget.</string>
     <string name="qr_widget_unavailable">QR code indisponible</string>
     <string name="qr_widget_generation_failed">Impossible d’afficher ce QR code</string>
