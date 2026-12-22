@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QR Code Manager</string>
+
+    <!-- Common -->
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_more_options">More options</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_show_value">Show value</string>
+    <string name="action_hide_value">Hide value</string>
+
+    <!-- Collection screen -->
+    <string name="collection_title">QR Codes</string>
+    <string name="collection_search_action">Search</string>
+    <string name="collection_search_placeholder">Search QR codes…</string>
+    <string name="collection_add_action">Add QR code</string>
+    <string name="collection_empty_title">No QR codes yet</string>
+    <string name="collection_empty_message">Tap + to add a QR code from text or an image.</string>
+    <string name="collection_no_results_title">No matching QR codes</string>
+    <string name="collection_no_results_message">No QR code matches “%1$s”.</string>
+    <string name="collection_deleted_message">“%1$s” deleted</string>
+    <string name="collection_renamed_message">Renamed to “%1$s”</string>
+
+    <!-- Add screen -->
+    <string name="add_title">Add QR code</string>
+    <string name="add_name_label">Name</string>
+    <string name="add_name_placeholder">e.g. Loyalty card</string>
+    <string name="add_source_label">Source</string>
+    <string name="add_source_text">Text</string>
+    <string name="add_source_image">Image</string>
+    <string name="add_value_label">QR code value</string>
+    <string name="add_value_placeholder">Enter or paste the content to encode</string>
+    <string name="add_pick_image">Choose an image</string>
+    <string name="add_change_image">Choose another image</string>
+    <string name="add_scanning_image">Scanning image…</string>
+    <string name="add_image_hint">Only the decoded text value is saved, never the image itself.</string>
+    <string name="add_extracted_value_label">Extracted value</string>
+    <string name="add_error_empty_name">Please enter a name.</string>
+    <string name="add_error_empty_value">Please enter a value or scan an image.</string>
+    <string name="add_error_no_qr_found">No QR code was detected in the selected image.</string>
+    <string name="add_error_unreadable_image">Could not read the selected image.</string>
+    <string name="add_error_save_failed">Failed to save the QR code.</string>
+
+    <!-- Detail screen -->
+    <string name="detail_qr_content_description">QR code for %1$s</string>
+    <string name="detail_value_label">Stored value</string>
+    <string name="detail_value_hidden">Hidden — tap the eye icon to reveal</string>
+    <string name="detail_value_copied">Value copied to clipboard</string>
+    <string name="detail_brightness_hint">Screen brightness maximized for scanning</string>
+    <string name="detail_render_error">Unable to render this QR code.</string>
+    <string name="detail_not_found">QR code not found.</string>
+
+    <!-- Dialogs -->
+    <string name="dialog_rename_title">Rename QR code</string>
+    <string name="dialog_delete_title">Delete QR code?</string>
+    <string name="dialog_delete_message">“%1$s” will be permanently removed from your collection.</string>
+</resources>

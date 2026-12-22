@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QR Code Manager</string>
+
+    <!-- Common -->
+    <string name="action_back">Retour</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="action_rename">Renommer</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_more_options">Plus d’options</string>
+    <string name="action_clear">Effacer</string>
+    <string name="action_copy">Copier</string>
+    <string name="action_show_value">Afficher la valeur</string>
+    <string name="action_hide_value">Masquer la valeur</string>
+
+    <!-- Collection screen -->
+    <string name="collection_title">QR codes</string>
+    <string name="collection_search_action">Rechercher</string>
+    <string name="collection_search_placeholder">Rechercher un QR code…</string>
+    <string name="collection_add_action">Ajouter un QR code</string>
+    <string name="collection_empty_title">Aucun QR code</string>
+    <string name="collection_empty_message">Appuyez sur + pour ajouter un QR code à partir d’un texte ou d’une image.</string>
+    <string name="collection_no_results_title">Aucun résultat</string>
+    <string name="collection_no_results_message">Aucun QR code ne correspond à «\u00A0%1$s\u00A0».</string>
+    <string name="collection_deleted_message">«\u00A0%1$s\u00A0» supprimé</string>
+    <string name="collection_renamed_message">Renommé en «\u00A0%1$s\u00A0»</string>
+
+    <!-- Add screen -->
+    <string name="add_title">Ajouter un QR code</string>
+    <string name="add_name_label">Nom</string>
+    <string name="add_name_placeholder">Ex.\u00A0: Carte de fidélité</string>
+    <string name="add_source_label">Source</string>
+    <string name="add_source_text">Texte</string>
+    <string name="add_source_image">Image</string>
+    <string name="add_value_label">Valeur du QR code</string>
+    <string name="add_value_placeholder">Saisissez ou collez le contenu à encoder</string>
+    <string name="add_pick_image">Choisir une image</string>
+    <string name="add_change_image">Choisir une autre image</string>
+    <string name="add_scanning_image">Analyse de l’image…</string>
+    <string name="add_image_hint">Seule la valeur texte extraite est enregistrée, jamais l’image.</string>
+    <string name="add_extracted_value_label">Valeur extraite</string>
+    <string name="add_error_empty_name">Veuillez saisir un nom.</string>
+    <string name="add_error_empty_value">Veuillez saisir une valeur ou scanner une image.</string>
+    <string name="add_error_no_qr_found">Aucun QR code détecté dans l’image sélectionnée.</string>
+    <string name="add_error_unreadable_image">Impossible de lire l’image sélectionnée.</string>
+    <string name="add_error_save_failed">Impossible d’enregistrer le QR code.</string>
+
+    <!-- Detail screen -->
+    <string name="detail_qr_content_description">QR code pour %1$s</string>
+    <string name="detail_value_label">Valeur enregistrée</string>
+    <string name="detail_value_hidden">Masquée — appuyez sur l’icône œil pour l’afficher</string>
+    <string name="detail_value_copied">Valeur copiée dans le presse-papiers</string>
+    <string name="detail_brightness_hint">Luminosité maximale activée pour le scan</string>
+    <string name="detail_render_error">Impossible d’afficher ce QR code.</string>
+    <string name="detail_not_found">QR code introuvable.</string>
+
+    <!-- Dialogs -->
+    <string name="dialog_rename_title">Renommer le QR code</string>
+    <string name="dialog_delete_title">Supprimer ce QR code\u00A0?</string>
+    <string name="dialog_delete_message">«\u00A0%1$s\u00A0» sera définitivement supprimé de votre collection.</string>
+</resources>

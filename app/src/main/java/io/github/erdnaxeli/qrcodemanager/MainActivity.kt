@@ -1,0 +1,96 @@
+package io.github.erdnaxeli.qrcodemanager
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import io.github.erdnaxeli.qrcodemanager.ui.add.AddQrScreen
+import io.github.erdnaxeli.qrcodemanager.ui.add.AddQrViewModel
+import io.github.erdnaxeli.qrcodemanager.ui.collection.CollectionScreen
+import io.github.erdnaxeli.qrcodemanager.ui.collection.CollectionViewModel
+import io.github.erdnaxeli.qrcodemanager.ui.detail.QrDetailScreen
+import io.github.erdnaxeli.qrcodemanager.ui.detail.QrDetailViewModel
+import io.github.erdnaxeli.qrcodemanager.ui.theme.QrCodeManagerTheme
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        val container = (application as QrCodeManagerApplication).container
+        setContent {
+            QrCodeManagerTheme {
+                QrCodeNavHost(container = container)
+            }
+        }
+    }
+}
+
+private object Routes {
+    const val COLLECTION = "collection"
+    const val ADD = "add"
+    const val DETAIL = "detail/{qrId}"
+    const val ARG_QR_ID = "qrId"
+
+    fun detail(qrId: Long): String = "detail/$qrId"
+}
+
+@Composable
+private fun QrCodeNavHost(container: AppContainer) {
+    val navController = rememberNavController()
+
+    NavHost(
+        navController = navController,
+        startDestination = Routes.COLLECTION,
+    ) {
+        composable(Routes.COLLECTION) {
+            val viewModel: CollectionViewModel = viewModel(
+                factory = CollectionViewModel.factory(container.repository),
+            )
+            CollectionScreen(
+                viewModel = viewModel,
+                onQrClick = { qrId -> navController.navigate(Routes.detail(qrId)) },
+                onAddClick = { navController.navigate(Routes.ADD) },
+            )
+        }
+
+        composable(Routes.ADD) {
+            val viewModel: AddQrViewModel = viewModel(
+                factory = AddQrViewModel.factory(
+                    repository = container.repository,
+                    imageDecoder = container.qrCodeImageDecoder,
+                ),
+            )
+            AddQrScreen(
+                viewModel = viewModel,
+                onNavigateBack = { navController.popBackStack() },
+            )
+        }
+
+        composable(
+            route = Routes.DETAIL,
+            arguments = listOf(
+                navArgument(Routes.ARG_QR_ID) { type = NavType.LongType },
+            ),
+        ) { backStackEntry ->
+            val qrId = backStackEntry.arguments?.getLong(Routes.ARG_QR_ID) ?: return@composable
+            val viewModel: QrDetailViewModel = viewModel(
+                factory = QrDetailViewModel.factory(
+                    qrId = qrId,
+                    repository = container.repository,
+                    generator = container.qrCodeGenerator,
+                ),
+            )
+            QrDetailScreen(
+                viewModel = viewModel,
+                onNavigateBack = { navController.popBackStack() },
+            )
+        }
+    }
+}
