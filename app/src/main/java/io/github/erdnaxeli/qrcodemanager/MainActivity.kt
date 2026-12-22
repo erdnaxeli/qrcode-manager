@@ -11,6 +11,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import io.github.erdnaxeli.qrcodemanager.QrCodeWidgetProvider
 import io.github.erdnaxeli.qrcodemanager.ui.add.AddQrScreen
 import io.github.erdnaxeli.qrcodemanager.ui.add.AddQrViewModel
 import io.github.erdnaxeli.qrcodemanager.ui.collection.CollectionScreen
@@ -24,9 +25,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = (application as QrCodeManagerApplication).container
+        val widgetQrId = intent.getLongExtra(QrCodeWidgetProvider.EXTRA_QR_ID, -1L)
         setContent {
             QrCodeManagerTheme {
-                QrCodeNavHost(container = container)
+                QrCodeNavHost(container = container, initialQrId = widgetQrId)
             }
         }
     }
@@ -42,12 +44,12 @@ private object Routes {
 }
 
 @Composable
-private fun QrCodeNavHost(container: AppContainer) {
+private fun QrCodeNavHost(container: AppContainer, initialQrId: Long) {
     val navController = rememberNavController()
 
     NavHost(
         navController = navController,
-        startDestination = Routes.COLLECTION,
+        startDestination = if (initialQrId > 0L) Routes.detail(initialQrId) else Routes.COLLECTION,
     ) {
         composable(Routes.COLLECTION) {
             val viewModel: CollectionViewModel = viewModel(

@@ -1,0 +1,137 @@
+package io.github.erdnaxeli.qrcodemanager
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.BroadcastReceiver
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.util.Log
+import android.view.View
+import android.widget.RemoteViews
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
+class QrCodeWidgetProvider : AppWidgetProvider() {
+    override fun onUpdate(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetIds: IntArray,
+    ) {
+        appWidgetIds.forEach { appWidgetId ->
+            updateWidgetAsync(context, appWidgetManager, appWidgetId, goAsync())
+        }
+    }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+        preferences.edit().apply {
+            appWidgetIds.forEach { remove(qrIdPreferenceKey(it)) }
+        }.apply()
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == ACTION_REFRESH_QR_WIDGETS) {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, QrCodeWidgetProvider::class.java))
+            onUpdate(context, manager, ids)
+        } else {
+            super.onReceive(context, intent)
+        }
+    }
+
+    companion object {
+        const val EXTRA_QR_ID = "io.github.erdnaxeli.qrcodemanager.EXTRA_QR_ID"
+        const val ACTION_REFRESH_QR_WIDGETS =
+            "io.github.erdnaxeli.qrcodemanager.ACTION_REFRESH_QR_WIDGETS"
+        private const val PREFERENCES_NAME = "qr_code_widgets"
+        private const val TAG = "QrCodeWidget"
+        private const val QR_BITMAP_SIZE_PX = 512
+
+        fun saveQrId(context: Context, appWidgetId: Int, qrId: Long) {
+            context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putLong(qrIdPreferenceKey(appWidgetId), qrId)
+                .apply()
+        }
+
+        fun requestRefresh(context: Context) {
+            context.sendBroadcast(
+                Intent(context, QrCodeWidgetProvider::class.java)
+                    .setAction(ACTION_REFRESH_QR_WIDGETS),
+            )
+        }
+
+        private fun qrIdPreferenceKey(appWidgetId: Int) = "qr_id_$appWidgetId"
+
+        private fun updateWidgetAsync(
+            context: Context,
+            appWidgetManager: AppWidgetManager,
+            appWidgetId: Int,
+            pendingResult: BroadcastReceiver.PendingResult,
+        ) {
+            CoroutineScope(Dispatchers.IO).launch {
+                try {
+                    val views = RemoteViews(context.packageName, R.layout.qr_code_widget)
+                    val qrId = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+                        .getLong(qrIdPreferenceKey(appWidgetId), -1L)
+                    val qrCode = if (qrId > 0L) {
+                        (context.applicationContext as QrCodeManagerApplication)
+                            .container.repository.observeById(qrId)
+                            .first()
+                    } else {
+                        null
+                    }
+                    val bitmap = qrCode?.let {
+                        (context.applicationContext as QrCodeManagerApplication)
+                            .container.qrCodeGenerator
+                            .generate(it.value, QR_BITMAP_SIZE_PX)
+                    }
+
+                    if (bitmap != null && qrCode != null) {
+                        views.setImageViewBitmap(R.id.qr_widget_image, bitmap)
+                        views.setViewVisibility(R.id.qr_widget_image, View.VISIBLE)
+                        views.setTextViewText(R.id.qr_widget_name, qrCode.name)
+                        views.setViewVisibility(R.id.qr_widget_name, View.VISIBLE)
+                        views.setViewVisibility(R.id.qr_widget_status, View.GONE)
+                    } else {
+                        views.setViewVisibility(R.id.qr_widget_image, View.GONE)
+                        views.setViewVisibility(R.id.qr_widget_name, View.GONE)
+                        views.setTextViewText(
+                            R.id.qr_widget_status,
+                            context.getString(
+                                if (qrCode == null) {
+                                    R.string.qr_widget_unavailable
+                                } else {
+                                    R.string.qr_widget_generation_failed
+                                },
+                            ),
+                        )
+                        views.setViewVisibility(R.id.qr_widget_status, View.VISIBLE)
+                    }
+
+                    if (qrId > 0L) {
+                        val launchIntent = Intent(context, MainActivity::class.java)
+                            .putExtra(EXTRA_QR_ID, qrId)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        val pendingIntent = PendingIntent.getActivity(
+                            context,
+                            appWidgetId,
+                            launchIntent,
+                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                        )
+                        views.setOnClickPendingIntent(R.id.qr_widget_root, pendingIntent)
+                    }
+                    appWidgetManager.updateAppWidget(appWidgetId, views)
+                } catch (exception: Exception) {
+                    Log.e(TAG, "Unable to update QR widget $appWidgetId.", exception)
+                } finally {
+                    pendingResult.finish()
+                }
+            }
+        }
+    }
+}

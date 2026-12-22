@@ -65,6 +65,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.erdnaxeli.qrcodemanager.R
+import io.github.erdnaxeli.qrcodemanager.QrCodeWidgetProvider
 import io.github.erdnaxeli.qrcodemanager.ui.components.DeleteQrConfirmDialog
 import io.github.erdnaxeli.qrcodemanager.ui.components.MaxBrightnessAndKeepAwakeEffect
 import io.github.erdnaxeli.qrcodemanager.ui.components.RenameQrDialog
@@ -90,6 +91,7 @@ fun QrDetailScreen(
 
     LaunchedEffect(state.isDeleted) {
         if (state.isDeleted) {
+            QrCodeWidgetProvider.requestRefresh(context)
             onNavigateBack()
         }
     }
