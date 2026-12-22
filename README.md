@@ -70,3 +70,7 @@ app/src/main/java/io/github/erdnaxeli/qrcodemanager/
 ## About
 
 This project was built entirely with an AI coding agent, from architecture planning and implementation to unit testing and documentation.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
