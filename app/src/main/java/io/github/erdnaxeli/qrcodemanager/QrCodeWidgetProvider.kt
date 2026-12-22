@@ -112,7 +112,23 @@ class QrCodeWidgetProvider : AppWidgetProvider() {
                             .generate(it.value, QR_BITMAP_SIZE_PX)
                     }
 
-                    if (bitmap != null && qrCode != null) {
+                    if (qrCode == null) {
+                        views.setViewVisibility(R.id.qr_widget_image, View.GONE)
+                        views.setViewVisibility(R.id.qr_widget_name, View.GONE)
+                        views.setTextViewText(
+                            R.id.qr_widget_status,
+                            appContext.getString(R.string.qr_widget_unavailable),
+                        )
+                        views.setViewVisibility(R.id.qr_widget_status, View.VISIBLE)
+                    } else if (bitmap == null) {
+                        views.setViewVisibility(R.id.qr_widget_image, View.GONE)
+                        views.setViewVisibility(R.id.qr_widget_name, View.GONE)
+                        views.setTextViewText(
+                            R.id.qr_widget_status,
+                            appContext.getString(R.string.qr_widget_generation_failed),
+                        )
+                        views.setViewVisibility(R.id.qr_widget_status, View.VISIBLE)
+                    } else {
                         views.setImageViewBitmap(R.id.qr_widget_image, bitmap)
                         views.setViewVisibility(R.id.qr_widget_image, View.VISIBLE)
                         views.setTextViewText(R.id.qr_widget_name, qrCode.name)
@@ -121,20 +137,6 @@ class QrCodeWidgetProvider : AppWidgetProvider() {
                             if (showName) View.VISIBLE else View.GONE,
                         )
                         views.setViewVisibility(R.id.qr_widget_status, View.GONE)
-                    } else {
-                        views.setViewVisibility(R.id.qr_widget_image, View.GONE)
-                        views.setViewVisibility(R.id.qr_widget_name, View.GONE)
-                        views.setTextViewText(
-                            R.id.qr_widget_status,
-                            appContext.getString(
-                                if (qrCode == null) {
-                                    R.string.qr_widget_unavailable
-                                } else {
-                                    R.string.qr_widget_generation_failed
-                                },
-                            ),
-                        )
-                        views.setViewVisibility(R.id.qr_widget_status, View.VISIBLE)
                     }
 
                     if (qrId > 0L) {
