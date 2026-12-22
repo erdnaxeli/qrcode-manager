@@ -132,7 +132,7 @@ class QrCodeWidgetProvider : AppWidgetProvider() {
                     if (qrId > 0L) {
                         val launchIntent = Intent(context, MainActivity::class.java)
                             .putExtra(EXTRA_QR_ID, qrId)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                         val pendingIntent = PendingIntent.getActivity(
                             context,
                             appWidgetId,
